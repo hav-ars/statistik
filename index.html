@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistik Minelux Network</title>
+  <link rel="icon" href="minelux.webp" type="image/webp" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: #0d0d0d;
+      color: #fff8e7;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 10px 20px;
+      background: linear-gradient(90deg, #ff9500, #ffcc33);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    header img {
+      width: 48px;
+      height: 48px;
+      margin-right: 15px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #3b1f00;
+    }
+
+    /* Container */
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background-color: #1a1a1a;
+      border-radius: 12px;
+      padding: 20px 30px;
+      box-shadow: 0 0 15px rgba(255, 204, 51, 0.1);
+    }
+
+    h2 {
+      color: #ffcc33;
+      border-bottom: 2px solid #ffcc33;
+      padding-bottom: 5px;
+      margin-bottom: 20px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 0;
+      border-bottom: 1px dashed #444;
+      padding-bottom: 5px;
+    }
+
+    .info-row span:first-child {
+      color: #ffb84d;
+    }
+
+    .status-online { color: #4eff5a; font-weight: bold; }
+    .status-offline { color: #ff4d4d; font-weight: bold; }
+
+    .button {
+      display: inline-block;
+      background-color: #ffcc33;
+      color: #1a1a1a;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: 0.3s;
+      margin-top: 15px;
+    }
+
+    .button:hover {
+      background-color: #ffaa00;
+      transform: translateY(-2px);
+    }
+
+    footer {
+      text-align: center;
+      color: #666;
+      margin-top: 50px;
+      padding: 20px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="minelux.webp" alt="Logo Minelux Network" />
+    <h1>Statistik Minelux Network</h1>
+  </header>
+
+  <div class="container">
+    <h2>Informasi Server</h2>
+
+    <div id="server-info">
+      <div class="info-row"><span>Alamat:</span><span id="address">Memuat...</span></div>
+      <div class="info-row"><span>Status Server:</span><span id="status">Memuat...</span></div>
+      <div class="info-row"><span>Pemain:</span><span id="players">Memuat...</span></div>
+      <div class="info-row"><span>Lokasi:</span><span id="location">Memuat...</span></div>
+      <div class="info-row"><span>Versi Minecraft:</span><span id="version">Memuat...</span></div>
+      <div class="info-row"><span>Website:</span><a id="website" href="#" target="_blank" style="color:#ffcc33;">Memuat...</a></div>
+      <div class="info-row"><span>Terdaftar Sejak:</span><span id="registered">Memuat...</span></div>
+      <div class="info-row"><span>Pembaruan Terakhir:</span><span id="updated">Memuat...</span></div>
+      <div class="info-row"><span>Tema:</span><span id="theme">Memuat...</span></div>
+      <div class="info-row"><span>Tag:</span><span id="tags">Memuat...</span></div>
+    </div>
+
+    <a href="https://minecraft-mp.com/server/348773/vote/" target="_blank" class="button">Vote Server</a>
+    <a href="https://minecraft-mp.com/server/348773/" target="_blank" class="button">Lihat di Minecraft-MP</a>
+  </div>
+
+  <footer>
+    © 2025 Minelux Network | Statistik disinkronkan dari Minecraft-MP.com
+  </footer>
+
+  <script>
+    // Fetch data dari Minecraft-MP stats page
+    async function fetchServerData() {
+      const proxy = "https://api.allorigins.win/get?url=";
+      const target = encodeURIComponent("https://minecraft-mp.com/server/348773/stats/");
+      try {
+        const response = await fetch(proxy + target);
+        const data = await response.json();
+        const html = data.contents;
+
+        // Buat DOM parser agar bisa ambil elemen dari HTML
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+
+        // Ambil elemen yang dibutuhkan
+        document.getElementById("address").textContent = doc.querySelector(".server-page-address span")?.textContent || "Tidak diketahui";
+        document.getElementById("status").innerHTML = doc.body.innerHTML.includes("Online") ? "<span class='status-online'>Online</span>" : "<span class='status-offline'>Offline</span>";
+        document.getElementById("players").textContent = doc.querySelector(".server-page-players span")?.textContent || "Tidak diketahui";
+        document.getElementById("location").textContent = doc.querySelector(".server-page-location img")?.alt || "Tidak diketahui";
+        document.getElementById("version").textContent = doc.querySelector(".server-page-version span")?.textContent || "Tidak diketahui";
+        document.getElementById("website").href = doc.querySelector(".server-page-website a")?.href || "#";
+        document.getElementById("website").textContent = doc.querySelector(".server-page-website a")?.textContent || "Tidak tersedia";
+        document.getElementById("registered").textContent = doc.querySelector(".server-page-registered span")?.textContent || "Tidak diketahui";
+        document.getElementById("updated").textContent = doc.querySelector(".server-page-last-update span")?.textContent || "Tidak diketahui";
+        document.getElementById("theme").textContent = doc.querySelector(".server-page-theme span")?.textContent || "Tidak diketahui";
+        document.getElementById("tags").textContent = doc.querySelector(".server-page-tags span")?.textContent || "Tidak diketahui";
+      } catch (err) {
+        console.error("Gagal memuat data:", err);
+        document.getElementById("server-info").innerHTML = "<p style='color:red'>Gagal memuat data server dari Minecraft-MP.</p>";
+      }
+    }
+
+    fetchServerData();
+  </script>
+</body>
+</html>
